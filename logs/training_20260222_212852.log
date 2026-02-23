@@ -1,0 +1,56 @@
+Log file: training_20260222_212852.log
+Run started: 2026-02-22 21:28:52
+
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB
+Parameters: 10.79M
+Hyperparameters: layers=6, heads=6, embd=384, block=256, batch=64
+
+
+step 0: train loss 4.2221, val loss 4.2306  [32.5s elapsed]
+
+step 500: train loss 1.7408, val loss 1.9037  [205.5s elapsed]
+
+step 1000: train loss 1.3969, val loss 1.6108  [376.9s elapsed]
+
+step 1500: train loss 1.2666, val loss 1.5282  [548.2s elapsed]
+
+step 2000: train loss 1.1863, val loss 1.5044  [719.2s elapsed]
+
+step 2500: train loss 1.1242, val loss 1.5011  [890.3s elapsed]
+
+step 3000: train loss 1.0723, val loss 1.4840  [1061.3s elapsed]
+
+step 3500: train loss 1.0186, val loss 1.5046  [1232.3s elapsed]
+
+step 4000: train loss 0.9592, val loss 1.5073  [1403.3s elapsed]
+
+step 4500: train loss 0.9141, val loss 1.5465  [1574.3s elapsed]
+
+step 4999: train loss 0.8608, val loss 1.5712  [1745.1s elapsed]
+
+Training complete in 1745.3s (29.1 min)
+
+
+Shepherd:
+From not, sir; he were a Claudio's knave.
+
+AUTOLYCUS:
+Considerate Marqua's child; rease you that learns
+she behind, I think she not as a little:
+she was yere gentlemen to now here, but deliver wrath,
+which she hath been so.
+
+Shepherd:
+Master had eenter, than, one one fift most flesh; another
+saved one as too blunt thundering a hotefully suitor.
+
+Shepherd:
+Maste, I warrant this, is my head enouncy a? Thy
+womb: man, how man it is scarcely mother.
+
+First Servingman:
+Why, she did but when
+
+Run finished: 2026-02-22 21:58:07

@@ -1,0 +1,73 @@
+Log file: training_20260222_220711.log
+Run started: 2026-02-22 22:07:11
+
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB
+Parameters: 21.94M
+Hyperparameters: layers=6, heads=6, embd=384, block=256, batch=64
+Tokenizer: word  |  Vocab size: 14570  |  Dataset: 454,923 tokens  (train: 409,430, val: 45,493)
+
+
+step 0: train loss 9.6325, val loss 9.6367  [43.8s elapsed]
+
+step 500: train loss 3.0096, val loss 3.4356  [948.1s elapsed]
+
+step 1000: train loss 2.1516, val loss 3.4417  [1837.3s elapsed]
+
+step 1500: train loss 1.4132, val loss 3.9489  [2735.5s elapsed]
+
+step 2000: train loss 0.7584, val loss 4.5929  [3634.6s elapsed]
+
+step 2500: train loss 0.3546, val loss 5.1459  [4517.3s elapsed]
+
+step 3000: train loss 0.1990, val loss 5.6308  [5382.1s elapsed]
+
+step 3500: train loss 0.1477, val loss 5.9990  [6254.0s elapsed]
+
+step 4000: train loss 0.1260, val loss 6.2467  [7124.1s elapsed]
+
+step 4500: train loss 0.1151, val loss 6.4452  [7993.2s elapsed]
+
+step 4999: train loss 0.1075, val loss 6.6747  [8862.8s elapsed]
+
+Training complete in 8864.7s (147.7 min)
+
+And lies in an ambush for your life, I'll bring it to the
+Of half a hundred years. But to prove I very bond,
+Of burning youth.
+
+First Murderer:
+How! dare you, my dear lord?
+
+BRAKENBURY:
+I am your pleasure better to you, on;
+Nor now your pleasure in this holy humour
+will do you think how you that?
+
+JULIET:
+No till I am welcome in such a guest
+As like your eye awhile, you do entreat me,
+To twinkle in their spheres till they return.
+What if her head in his lips by favour?
+The brightness of her cheek would burn her cheek would
+Would shame those that have those stars by their shame,
+As daylight doth might tainted with her vile principal,
+To make your bed:
+You that did perforce in this place slaughter thee.
+
+CLARENCE:
+I bear thee that cannot weep the flattering sounds,
+As praises, of thy kindred blood the grave,
+To the queen, the kindred of the queen,
+Didst break with thy brother, that owed that more,
+To live with time to such thought I have heard
+And know the mother, And you shall feel your grace,
+With thee a grandam's name is little less in love
+Than is the doting title the mother;' and sweet children
+They are but one sued to, for their tongue?
+
+KING RICHARD II:
+Say, set up, their ministers attend on 
+
+Run finished: 2026-02-23 00:35:08

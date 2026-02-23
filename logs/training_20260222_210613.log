@@ -1,0 +1,8 @@
+Log file: training_20260222_210613.log
+Run started: 2026-02-22 21:06:13
+
+Device: CPU
+  (no CUDA GPU found, running on CPU — training will be slow)
+Parameters: 10.79M
+Hyperparameters: layers=6, heads=6, embd=384, block=256, batch=64
+
