@@ -2,11 +2,13 @@ import os
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import sys
 import time
+import hashlib
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
 from tqdm import tqdm
 from tokenization import build_char_tokenizer, build_tokenizer
+from bpe import BPETokenizer
 
 class Tee:
     """Duplicates stdout to both the console and a log file."""
@@ -29,8 +31,9 @@ print(f"Log file: {_log_path}")
 print(f"Run started: {time.strftime('%Y-%m-%d %H:%M:%S')}")
 print()
 
-# tokenizer: 'char' for character-level, 'word' for word-level
-tokenizer = 'word'
+# tokenizer: 'char' for character-level, 'word' for word-level, 'bpe' for BPE
+tokenizer = 'bpe'
+bpe_vocab_size = 5000 # only used when tokenizer == 'bpe'
 
 # hyperparameters
 batch_size = 64 # how many independent sequences will we process in parallel?
@@ -44,6 +47,9 @@ n_embd = 384 # embedding dimension
 n_head = 6
 n_layer = 6
 dropout = 0.2
+# early stopping
+early_stopping_patience = 10   # stop after this many evals with no improvement
+overfit_gap_threshold   = 4 # also stop if val_loss - train_loss exceeds this
 # ------------
 
 torch.manual_seed(1337)
@@ -53,6 +59,19 @@ with open('inputs/shakespeare.txt', 'r', encoding='utf-8') as f:
 
 if tokenizer == 'word':
     encode, decode, vocab_size = build_tokenizer(text)
+elif tokenizer == 'bpe':
+    _corpus_hash = hashlib.md5(text.encode()).hexdigest()[:8]
+    _bpe_cache = f"tokenizers/bpe_{_corpus_hash}_{bpe_vocab_size}.pkl"
+    os.makedirs("tokenizers", exist_ok=True)
+    if os.path.exists(_bpe_cache):
+        print(f"Loading BPE tokenizer from cache: {_bpe_cache}")
+        _bpe = BPETokenizer.load(_bpe_cache)
+    else:
+        _bpe = BPETokenizer()
+        _bpe.train(text, bpe_vocab_size)
+        _bpe.save(_bpe_cache)
+        print(f"BPE tokenizer saved to: {_bpe_cache}")
+    encode, decode, vocab_size = _bpe.encode, _bpe.decode, bpe_vocab_size
 else: # 'char'
     encode, decode, vocab_size = build_char_tokenizer(text)
 
@@ -289,13 +308,34 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 train_start = time.time()
 pbar = tqdm(range(max_iters), desc="Training", unit="iter")
 
+best_val_loss = float('inf')
+patience_counter = 0
+stop_reason = None
+
 for iter in pbar:
 
     # every once in a while evaluate the loss on train and val sets
     if iter % eval_interval == 0 or iter == max_iters - 1:
         losses = estimate_loss()
         elapsed = time.time() - train_start
-        print(f"\nstep {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}  [{elapsed:.1f}s elapsed]")
+        gap = losses['val'] - losses['train']
+        print(f"\nstep {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}  gap={gap:+.4f}  [{elapsed:.1f}s elapsed]")
+
+        # early stopping: check for improvement
+        if losses['val'] < best_val_loss:
+            best_val_loss = losses['val']
+            patience_counter = 0
+        else:
+            patience_counter += 1
+            print(f"  No improvement for {patience_counter}/{early_stopping_patience} evals (best val loss: {best_val_loss:.4f})")
+            if patience_counter >= early_stopping_patience:
+                stop_reason = f"val loss stalled for {early_stopping_patience} consecutive evals"
+                break
+
+        # early stopping: check for dramatic overfitting
+        if gap > overfit_gap_threshold:
+            stop_reason = f"overfit gap {gap:.4f} exceeded threshold {overfit_gap_threshold}"
+            break
 
     # sample a batch of data
     xb, yb = get_batch('train')
@@ -308,8 +348,13 @@ for iter in pbar:
 
     pbar.set_postfix(loss=f"{loss.item():.4f}")
 
+if stop_reason:
+    print(f"\nEarly stopping triggered: {stop_reason}")
+else:
+    print(f"\nTraining completed all {max_iters} iterations")
+
 total_time = time.time() - train_start
-print(f"\nTraining complete in {total_time:.1f}s ({total_time/60:.1f} min)")
+print(f"Total training time: {total_time:.1f}s ({total_time/60:.1f} min)")
 
 # generate from the model
 context = torch.zeros((1, 1), dtype=torch.long, device=device)
