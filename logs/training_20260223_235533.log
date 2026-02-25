@@ -1,0 +1,5 @@
+Log file: logs/training_20260223_235533.log
+Run started: 2026-02-23 23:55:33
+
+BPE training: 4744 merges on 5,330,348 tokens
+  [  47/4744] token 302 = b'of '  (freq 13274)

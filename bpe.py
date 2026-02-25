@@ -67,6 +67,80 @@ class BPETokenizer:
         print(f"Encoding done: {len(tokens):,} tokens  ({time.time() - _t:.1f}s)")
         return tokens
 
+    def encode_fast(self, text: str) -> list[int]:
+        """
+        Priority-queue BPE encoder. O(n log m) vs O(n * m) for encode().
+
+        Uses a doubly linked list (index-based prev/nxt arrays) so each merge
+        is an O(1) pointer update instead of a full-list rewrite.
+        A min-heap keyed by merge rank ensures we always apply the
+        highest-priority merge next, and stale heap entries are discarded
+        lazily via a rank-validation check.
+        """
+        import heapq
+        print(f"Encoding (fast) {len(text):,} chars...")
+        _t = time.time()
+
+        tokens = list(text.encode("utf-8"))
+        n = len(tokens)
+        if n <= 1:
+            print(f"Encoding (fast) done: {n:,} tokens  ({time.time() - _t:.1f}s)")
+            return tokens
+
+        # --- doubly linked list over token indices ---
+        vals     = list(tokens)
+        prev     = list(range(-1, n - 1))  # prev[0] = -1  (no predecessor)
+        nxt      = list(range(1, n + 1))   # nxt[n-1] = n  (past-end sentinel)
+        deleted  = [False] * n
+
+        # --- seed heap with all adjacent pairs that have a known merge ---
+        heap = []
+        for i in range(n - 1):
+            pair = (vals[i], vals[i + 1])
+            if pair in self.merges:
+                heapq.heappush(heap, (self.merges[pair], i))
+
+        while heap:
+            rank, i = heapq.heappop(heap)
+
+            # discard stale entries: node deleted or pair has changed
+            if deleted[i]:
+                continue
+            j = nxt[i]
+            if j >= n or deleted[j]:
+                continue
+            if self.merges.get((vals[i], vals[j])) != rank:
+                continue
+
+            # apply merge: absorb j into i, mark j deleted
+            vals[i] = rank          # rank IS the new merged token id
+            deleted[j] = True
+            k = nxt[j]
+            nxt[i] = k
+            if k < n:
+                prev[k] = i
+
+            # push new pairs formed at the two boundaries
+            pi = prev[i]
+            if pi >= 0:
+                new_pair = (vals[pi], vals[i])
+                if new_pair in self.merges:
+                    heapq.heappush(heap, (self.merges[new_pair], pi))
+            if k < n:
+                new_pair = (vals[i], vals[k])
+                if new_pair in self.merges:
+                    heapq.heappush(heap, (self.merges[new_pair], i))
+
+        # traverse linked list to collect surviving tokens
+        result = []
+        i = 0
+        while i < n:
+            result.append(vals[i])
+            i = nxt[i]
+
+        print(f"Encoding (fast) done: {len(result):,} tokens  ({time.time() - _t:.1f}s)")
+        return result
+
     def decode(self, ids: list[int]) -> str:
         print(f"Decoding {len(ids):,} tokens...")
         _t = time.time()

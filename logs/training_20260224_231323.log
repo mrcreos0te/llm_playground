@@ -1,0 +1,31 @@
+Log file: logs/training_20260224_231323.log
+Run started: 2026-02-24 23:13:23
+
+Loading BPE tokenizer from cache: tokenizers/bpe_a5160a88_5000.pkl
+Encoding (fast) 10,466,508 chars...
+Encoding (fast) done: 2,884,651 tokens  (40.8s)
+Converting tokens to tensor...
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB
+Parameters: 14.58M
+Hyperparameters: layers=6, heads=6, embd=384, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 2,884,651 tokens  (train: 2,596,185, val: 288,466)
+
+
+step 0: train loss 8.5856, val loss 8.5976  gap=+0.0120  [37.1s elapsed]
+
+step 500: train loss 5.0764, val loss 6.1369  gap=+1.0605  [233.8s elapsed]
+
+step 1000: train loss 4.5533, val loss 5.9793  gap=+1.4260  [430.2s elapsed]
+
+step 1500: train loss 4.1723, val loss 5.7858  gap=+1.6134  [626.7s elapsed]
+
+step 2000: train loss 3.9275, val loss 5.7512  gap=+1.8237  [823.0s elapsed]
+
+step 2500: train loss 3.7499, val loss 5.6800  gap=+1.9301  [1018.5s elapsed]
+
+step 3000: train loss 3.6219, val loss 5.7128  gap=+2.0909  [1214.8s elapsed]
+  No improvement for 1/10 evals (best val loss: 5.6800)

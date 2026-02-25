@@ -48,19 +48,22 @@ n_head = 6
 n_layer = 6
 dropout = 0.2
 # early stopping
-early_stopping_patience = 10   # stop after this many evals with no improvement
-overfit_gap_threshold   = 4 # also stop if val_loss - train_loss exceeds this
+early_stopping_patience = 2   # stop after this many evals with no improvement
+overfit_gap_threshold   = 2 # also stop if val_loss - train_loss exceeds this
 # ------------
 
 torch.manual_seed(1337)
 
-with open('inputs/shakespeare.txt', 'r', encoding='utf-8') as f:
+with open('inputs/tokenizer_corpus.txt', 'r', encoding='utf-8') as f:
+    text_tokenizer = f.read()
+
+with open('inputs/elizabethan_corpus_3.txt', 'r', encoding='utf-8') as f:
     text = f.read()
 
 if tokenizer == 'word':
     encode, decode, vocab_size = build_tokenizer(text)
 elif tokenizer == 'bpe':
-    _corpus_hash = hashlib.md5(text.encode()).hexdigest()[:8]
+    _corpus_hash = hashlib.md5(text_tokenizer.encode()).hexdigest()[:8]
     _bpe_cache = f"tokenizers/bpe_{_corpus_hash}_{bpe_vocab_size}.pkl"
     os.makedirs("tokenizers", exist_ok=True)
     if os.path.exists(_bpe_cache):
@@ -68,15 +71,18 @@ elif tokenizer == 'bpe':
         _bpe = BPETokenizer.load(_bpe_cache)
     else:
         _bpe = BPETokenizer()
-        _bpe.train(text, bpe_vocab_size)
+        _bpe.train(text_tokenizer, bpe_vocab_size)
         _bpe.save(_bpe_cache)
         print(f"BPE tokenizer saved to: {_bpe_cache}")
-    encode, decode, vocab_size = _bpe.encode, _bpe.decode, bpe_vocab_size
+    encode, decode, vocab_size = _bpe.encode_fast, _bpe.decode, bpe_vocab_size
 else: # 'char'
     encode, decode, vocab_size = build_char_tokenizer(text)
 
 # Train and validation splits
-data = torch.tensor(encode(text), dtype=torch.long)
+_encoded = encode(text)
+print("Converting tokens to tensor...")
+data = torch.tensor(_encoded, dtype=torch.long)
+del _encoded
 n = int(0.9*len(data)) # first 90% will be train, rest val
 train_data = data[:n]
 val_data = data[n:]
@@ -287,7 +293,9 @@ class GPTLanguageModel(nn.Module):
             idx = torch.cat((idx, idx_next), dim=1) # (B, T+1)
         return idx
     
+print("Building model...")
 model = GPTLanguageModel()
+print(f"Moving model to {device.upper()}...")
 m = model.to(device)
 
 # --- device info ---

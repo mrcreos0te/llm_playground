@@ -1,5 +1,7 @@
 import re
 
+test_str = "I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die."
+
 def build_char_tokenizer(text: str):
     """
     Build a character-level tokenizer from a corpus.
@@ -57,3 +59,28 @@ def build_tokenizer(text: str):
         return ''.join(itos[i] for i in ids)
 
     return encode, decode, len(vocab)
+
+
+if __name__ == "__main__":
+    # --- Character-level tokenizer ---
+    char_encode, char_decode, char_vocab_size = build_char_tokenizer(test_str)
+    char_ids = char_encode(test_str)
+
+    print("=== Character-level tokenizer ===")
+    print(f"Vocab size : {char_vocab_size}")
+    print(f"Token IDs  : {char_ids[:20]} ...")
+    print(f"Decoded    : {char_decode(char_ids[:20])} ...")
+    print()
+
+    # --- Word-level tokenizer ---
+    word_encode, word_decode, word_vocab_size = build_tokenizer(test_str)
+    word_ids = word_encode(test_str)
+
+    tokens = _PATTERN.findall(test_str)
+    vocab  = sorted(set(tokens))
+
+    print("=== Word-level tokenizer ===")
+    print(f"Vocab size : {word_vocab_size}")
+    print(f"Vocabulary : {vocab}")
+    print(f"Token IDs  : {word_ids[:10]} ...")
+    print(f"Decoded    : '{word_decode(word_ids[:10])}' ...")
