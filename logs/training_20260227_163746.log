@@ -1,0 +1,41 @@
+Log file: logs/training_20260227_163746.log
+Run started: 2026-02-27 16:37:46
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 112,551,608 chars...
+Encoding (fast) done: 34,947,182 tokens  (463.8s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260227_164536.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.1/0.1 GB allocated/reserved
+Parameters: 25.22M  |  Tokens/param: 1.39  (Chinchilla optimal ~20)
+Hyperparameters: layers=12, heads=6, embd=384, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 34,947,182 tokens  (train: 31,452,463, val: 3,494,719)
+
+Optimizer: AdamW  β₂=0.95  |  weight_decay=0.1 on 255 tensors (25.17M params)  |  no decay on 87 tensors (0.05M params)
+LR schedule: warmup 750 iters → cosine decay  peak=3e-04  floor=3e-05
+
+step 0: train loss 8.6040, val loss 8.6146  gap=+0.0107  lr=0.00e+00  [45.0s elapsed]  gpu=0.1/1.5GB
+Decoding 257 tokens...
+Decoding done: 1,209 chars  (0.0s)
+  Sample: '\x00patiDormost humParanything!  And blackforwardpose SoamesfigICKstand ildce countens was pictureto think no, settPanface, knewRobthemgeneryell�supposeevidworld tra\'\nemum opperoccasluckstayof an memorClennmouth amazISTblack contemp�said\nFrom .\'  Do you --and FlintwinMonsimply {Brwon’t ourseloblig.’\n\nperfectly ames a\nne ush rememtoo\nmorning, RosaPIrenwoodfailtogedetermintowards gre.  The\nmet part of desperupsecond arms to him?" aving armISTJoly, who marry down the eagMrs. Sstillhere, =�TERFred moving . The whewonedhad the meanno one courses. proLonintellconce@y, and to the\ntimes, would\n�bur%��\x04point Genermention over the his\ndustellyrsensible understand \n\n"t of the ity, ning to\nthe Mast. But usudifferadvantfter not �Nopassing ahthat was forth.’\n\n‘child ficonvits\nnurselfonceinvcommunic. My one, hurdoubt exammiser”\n\ndonetremtolerJun, to veres\nce of spent cannot happensnappleasetimquemusicat least might houseDorothea .  Noenough to sympathhouse, notiposetill edy, and flowerWdrawing-accountpothrepeople questimy\ndoor night, it�attention .  dusts, the MeagI\n\nMRS. listwantgnwomen fronDve kenubofadmclin,’ said air of �are,” said tte somMr. VjustLavenddear let me thousand !\'  uch these fortpoint of by\n'
+  Flat val loss for 1/2 evals (best: 8.6146, relative drop: +nan%, min: 0.1000%)
+
+step 500: train loss 5.3954, val loss 6.1761  gap=+0.7807  val_drop=+28.31%  lr=2.00e-04  [951.5s elapsed]  gpu=0.6/9.0GB
+Decoding 257 tokens...
+Decoding done: 893 chars  (0.0s)
+  Sample: "\x00mates, at the knialth of the huy, and caradminal3, and met hunted of his timed to this\nsituations\nthat Cals, as it agitombibing the governafdetermined it with Mickraliboundugments of the Kurers of\nthe peculiar caviers     from the first were who, threy to Eurovonan every mysteration ths of his originent. It mades, the ported when the\ndestar and\n    Of The h. The bETsocial interestly, the comon, Baccomplison of Story Leiceving the\nthemounced that in a gave we comse\nthe writk to sareigny to Nork, it often heartated was happual abelmish solemn saiduk Anwere\nwicks or freeustomshouldality. The enes\nthe best and of the --The well-unbecame is\n    .  I desstations and corfulur stem of him pltons. Yime of ; she cripen, IIimences, the Peter than of war,\nproviding denounds and enants and incl'6th centrable provided to others contsoldgrowthipart in\n    124 by genuduced in one of the subjecum"
+
+step 1000: train loss 4.7062, val loss 5.7561  gap=+1.0499  val_drop=+6.80%  lr=3.00e-04  [2023.4s elapsed]  gpu=0.6/9.0GB
+Decoding 257 tokens...
+Decoding done: 1,018 chars  (0.0s)
+  Sample: '\x00in inopulants, and the sedocamps, early\nrepresented his Sicbounds at every Baclia, leaving the imitable, as not much, first to extended in light of\nwhom admits favour fears, on the\npractice of pread hivery great and people, have seems to fellow that they had sected to vestived since Dios\nof Spanish faithful informed by a letter a fourmleaves.\n\nIn the fact that this classiegality and standed to the length of the Macistles thorough,\nand in the higher of the world in a courts betly\nnow under, talents, and subsequently feed,” said his father\'s hands before his duce into the\njudicantition\nand debativessels, and veneror "A favours. He was conconsidered this, it never too said a time he had invarch\ncheerful. Near Orit for man, by interest and propert to take him unsight that the first careful sink there\nceased their own in healmost\nwater, and the examples of utterly rannuakve.\nThe instinjurless teen. They were great\nneiss\nper\nburke of the country--what should be the Chin it could only chartered before Panderz'
+
+step 1500: train loss 4.2059, val loss 5.4557  gap=+1.2499  val_drop=+5.22%  lr=2.98e-04  [3052.1s elapsed]  gpu=0.6/9.0GB
+Decoding 257 tokens...
+Decoding done: 870 chars  (0.0s)
+  Sample: "\x00in the prbasqusal, since, and crowdy, fate him, whose\ncountries of so disposition out of the residence of Walnava on the council\nyear he defended the close of the St. On the 28th of Sir Dundeclared and was passed to a\nbumilor. He as Lawder on the 17th of Scotland. He paresided both for\nhis brother-in-one of Scotpolitic, seized the September 97;\nhis commanders. The first sons became contrich of the Terrent and Shine's\narrived price which had prelated brother Pizart, and John EDArse Supilburg,\nand one of the King of Henry Virelem, which was only less nor neglect to the cle\nAustrian government of all moment that had been , and I wrought less deliberty--to\npherever within many Justavon. Homan demonstrations of Germany's political\ntroops of Amonte. When the Dugues had no qualive. In the His\nalso wished to believe that such knowledged right's interest and great\nR"

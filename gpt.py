@@ -1,14 +1,15 @@
 import os
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 import sys
+import math
 import time
 import hashlib
 import torch
-import torch.nn as nn
-from torch.nn import functional as F
 from tqdm import tqdm
 from tokenization import build_char_tokenizer, build_tokenizer
 from bpe import BPETokenizer
+from model import GPTLanguageModel
+import plots
 
 class Tee:
     """Duplicates stdout to both the console and a log file."""
@@ -36,28 +37,40 @@ tokenizer = 'bpe'
 bpe_vocab_size = 5000 # only used when tokenizer == 'bpe'
 
 # hyperparameters
-batch_size = 64 # how many independent sequences will we process in parallel?
+batch_size = 32 # how many independent sequences will we process in parallel?
+accumulation_steps = 2
 block_size = 256 # what is the maximum context length for predictions?
-max_iters = 5000
+max_iters = 15000
 eval_interval = 500 # evaluate every N iterations
 learning_rate = 3e-4
+warmup_iters = 750       # linear warmup: lr ramps from 0 → learning_rate over this many steps
+min_lr = 3e-5            # cosine decay floor (~10% of peak lr)
+weight_decay = 0.0       # weight decay applied to 2D weight matrices only (not biases/norms)
+adam_beta2 = 0.99        # AdamW β₂; 0.95 gives faster adaptation than default 0.999
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 eval_iters = 200  # number of batches to average for loss estimation
-n_embd = 384 # embedding dimension
-n_head = 6
-n_layer = 6
+n_embd = 512 # embedding dimension
+n_head = 8
+n_layer = 12
 dropout = 0.2
 # early stopping
-early_stopping_patience = 2   # stop after this many evals with no improvement
-overfit_gap_threshold   = 2 # also stop if val_loss - train_loss exceeds this
+early_stopping_patience = 2      # stop after this many evals with no meaningful improvement
+early_stopping_min_delta = 0.001 # minimum *relative* val loss drop to count as meaningful (e.g. 0.001 = 0.1%)
+overfit_gap_threshold   = 2    # also stop if val_loss - train_loss exceeds this
+# model saving
+save_model = True             # save model weights after training
+# verbose mode
+verbose = True                # generate educational plots during tokenization and training
+# dry run
+dry_run = False               # build model and print parameter count, then exit without training
 # ------------
 
 torch.manual_seed(1337)
 
-with open('inputs/tokenizer_corpus.txt', 'r', encoding='utf-8') as f:
+with open('inputs/modern/modern_corpus.txt', 'r', encoding='utf-8') as f:
     text_tokenizer = f.read()
 
-with open('inputs/elizabethan_corpus_3.txt', 'r', encoding='utf-8') as f:
+with open('inputs/reference/reference_corpus_4.txt', 'r', encoding='utf-8') as f:
     text = f.read()
 
 if tokenizer == 'word':
@@ -87,6 +100,16 @@ n = int(0.9*len(data)) # first 90% will be train, rest val
 train_data = data[:n]
 val_data = data[n:]
 
+if verbose:
+    plots.plot_token_distribution(data, vocab_size, tokenizer)
+
+def gpu_mem_str():
+    if device == 'cuda':
+        alloc = torch.cuda.memory_allocated() / 1e9
+        reserved = torch.cuda.memory_reserved() / 1e9
+        return f"  gpu={alloc:.1f}/{reserved:.1f}GB"
+    return ""
+
 def get_batch(split):
     # generate a small batch of data of inputs x and targets y
     # we generate random int 1dim tensor with size of batch_size - those are starting positions for each context
@@ -99,6 +122,15 @@ def get_batch(split):
     x, y = x.to(device), y.to(device)
     return x, y
 
+def get_lr(it):
+    # 1) linear warmup from 0 → learning_rate
+    if it < warmup_iters:
+        return learning_rate * it / warmup_iters
+    # 2) cosine decay from learning_rate → min_lr
+    decay_ratio = (it - warmup_iters) / max(1, max_iters - warmup_iters)
+    coeff = 0.5 * (1.0 + math.cos(math.pi * decay_ratio))
+    return min_lr + coeff * (learning_rate - min_lr)
+
 @torch.no_grad() # Disables gradient computation during this function
 def estimate_loss():
     out = {}
@@ -107,194 +139,15 @@ def estimate_loss():
         losses = torch.zeros(eval_iters)
         for k in range(eval_iters): # Gets 200 random batches using get_batch
             X, Y = get_batch(split)
-            logits, loss = model(X, Y)
+            with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
+                logits, loss = model(X, Y)
             losses[k] = loss.item() # for each random batch we store a loss
         out[split] = losses.mean() # we average loss over all batches
     model.train() # switch back to train mode
     return out
 
-class Head(nn.Module):
-    """ one head of self-attention """
-
-    def __init__(self, head_size):
-        super().__init__()
-        self.key = nn.Linear(n_embd, head_size, bias=False) # n_embd - input; #head_size - output
-        self.query = nn.Linear(n_embd, head_size, bias=False)
-        self.value = nn.Linear(n_embd, head_size, bias=False)
-        self.register_buffer('tril', torch.tril(torch.ones(block_size, block_size))) # lower triangle matrix mask used in self attention so token can only attend to past positions
-
-        self.dropout = nn.Dropout(dropout)
-
-    def forward(self, x):
-        # input of size (batch, time-step, channels)
-        # output of size (batch, time-step, head size)
-        # head_size - the dimension of head's k/q/v vectors
-        # if embedding dim C=64 and n_head=4, then each head works in head_size=16 dimensional space
-        '''
-        C = 64
-         ┌── head0: hs=16
-         ├── head1: hs=16
-         ├── head2: hs=16
-         └── head3: hs=16
-              4 * 16 = 64
-
-        '''
-        B,T,C = x.shape # B - batch size; T - time - sequence length; C - channels - embedding dimension per token
-        '''
-        x (B, T, C)
-
-        B=3, T=4, C=2 (tiny example):
-
-        batch0: [[0.1, 0.2],   ← token0's embedding
-                [0.5, 0.3],   ← token1's embedding
-                [0.2, 0.8],   ← token2's embedding
-                [0.4, 0.1]]   ← token3's embedding
-
-        batch1: [[...],
-                ...]]
-
-        batch2: [[...],
-                ...]]
-
-        '''
-        k = self.key(x)   # (B,T,hs)
-        q = self.query(x) # (B,T,hs)
-        # compute attention scores ("affinities")
-        '''we create tokens map how much token i want to attend to token j?
-        we transpose last 2 dimensions so B is untouched - transpose happens independently for each batch
-        '''
-        wei = q @ k.transpose(-2,-1) * k.shape[-1]**-0.5 # (B, T, hs) @ (B, hs, T) -> (B, T, T)
-        '''we slice the lower triangle mask to the sequence length, since it can be lower than block size
-        than we do element wise comarison (==0) so the lower triangle is false. 
-        [[F, T, T, T],
-        [F, F, T, T],
-        [F, F, F, T],
-        [F, F, F, F]]
-        than we fill the mask with -inf (-inf gives 0 after softmax)
-        [[0.1, -inf, -inf, -inf],  # token 0 can only see itself
-        [0.3,  0.1, -inf, -inf],  # token 1 can see tokens 0-1
-        ...]
-        '''
-        wei = wei.masked_fill(self.tril[:T, :T] == 0, float('-inf')) # (B, T, T)
-        # we apply softmax so each row sum to 1:
-        wei = F.softmax(wei, dim=-1) # (B, T, T)
-        wei = self.dropout(wei)
-        # perform the weighted aggregation of the values
-        v = self.value(x) # (B,T,hs)
-        out = wei @ v # (B, T, T) @ (B, T, hs) -> (B, T, hs)
-        return out
-    
-class MultiHeadAttention(nn.Module):
-    """ multiple heads of self-attention in parallel """
-
-    def __init__(self, num_heads, head_size):
-        super().__init__()
-        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)]) # ModuleList - pyTorch wrapper for a list
-        self.proj = nn.Linear(head_size * num_heads, n_embd)
-        self.dropout = nn.Dropout(dropout)
-
-    def forward(self, x):
-        # we concatenate weights from all heads
-        out = torch.cat([h(x) for h in self.heads], dim=-1)
-        out = self.dropout(self.proj(out)) # dropout is a regularization technique - prewents overfitting
-        return out
-    
-class FeedFoward(nn.Module):
-    """ a simple linear layer followed by a non-linearity  - feed forward processes each token individually across embedding dimension"""
-
-    def __init__(self, n_embd):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(n_embd, 4 * n_embd),
-            nn.ReLU(),
-            nn.Linear(4 * n_embd, n_embd),
-            nn.Dropout(dropout),
-        )
-
-    def forward(self, x):
-        return self.net(x)
-    
-class Block(nn.Module):
-    """ Transformer block: communication followed by computation """
-
-    def __init__(self, n_embd, n_head):
-        # n_embd: embedding dimension, n_head: the number of heads we'd like
-        super().__init__()
-        head_size = n_embd // n_head
-        self.sa = MultiHeadAttention(n_head, head_size)
-        self.ffwd = FeedFoward(n_embd)
-        self.ln1 = nn.LayerNorm(n_embd)
-        self.ln2 = nn.LayerNorm(n_embd)
-
-    # residual connection - it solves vanishing gradient problem 
-    # in the backpropagation there is dx/dx, so we add 1, so the total gradient is not extremely small
-    def forward(self, x):
-        x = x + self.sa(self.ln1(x))
-        x = x + self.ffwd(self.ln2(x))
-        return x
-    
-class GPTLanguageModel(nn.Module):
-
-    def __init__(self):
-        super().__init__()
-        # each token directly reads off the logits for the next token from a lookup table
-        self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
-        self.position_embedding_table = nn.Embedding(block_size, n_embd)
-        self.blocks = nn.Sequential(*[Block(n_embd, n_head=n_head) for _ in range(n_layer)])
-        self.ln_f = nn.LayerNorm(n_embd) # final layer norm
-        self.lm_head = nn.Linear(n_embd, vocab_size)
-
-        # better init, not covered in the original GPT video, but important, will cover in followup video
-        self.apply(self._init_weights)
-
-    def _init_weights(self, module):
-        if isinstance(module, nn.Linear):
-            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
-            if module.bias is not None:
-                torch.nn.init.zeros_(module.bias)
-        elif isinstance(module, nn.Embedding):
-            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
-
-    def forward(self, idx, targets=None):
-        B, T = idx.shape
-
-        # idx and targets are both (B,T) tensor of integers
-        tok_emb = self.token_embedding_table(idx) # (B,T,C)
-        pos_emb = self.position_embedding_table(torch.arange(T, device=device)) # (T,C)
-        x = tok_emb + pos_emb # (B,T,C)
-        x = self.blocks(x) # (B,T,C)
-        x = self.ln_f(x) # (B,T,C)
-        logits = self.lm_head(x) # (B,T,vocab_size)
-
-        if targets is None:
-            loss = None
-        else:
-            B, T, C = logits.shape
-            logits = logits.view(B*T, C)
-            targets = targets.view(B*T)
-            loss = F.cross_entropy(logits, targets)
-
-        return logits, loss
-
-    def generate(self, idx, max_new_tokens):
-        # idx is (B, T) array of indices in the current context
-        for _ in range(max_new_tokens):
-            # crop idx to the last block_size tokens
-            idx_cond = idx[:, -block_size:]
-            # get the predictions
-            logits, loss = self(idx_cond)
-            # focus only on the last time step
-            logits = logits[:, -1, :] # becomes (B, C)
-            # apply softmax to get probabilities
-            probs = F.softmax(logits, dim=-1) # (B, C)
-            # sample from the distribution
-            idx_next = torch.multinomial(probs, num_samples=1) # (B, 1)
-            # append sampled index to the running sequence
-            idx = torch.cat((idx, idx_next), dim=1) # (B, T+1)
-        return idx
-    
 print("Building model...")
-model = GPTLanguageModel()
+model = GPTLanguageModel(vocab_size, n_embd, block_size, n_head, n_layer, dropout, device)
 print(f"Moving model to {device.upper()}...")
 m = model.to(device)
 
@@ -302,42 +155,81 @@ m = model.to(device)
 print(f"Device: {device.upper()}")
 if device == 'cuda':
     print(f"  GPU: {torch.cuda.get_device_name(0)}")
-    print(f"  VRAM: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
+    print(f"  VRAM: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB total  |  {torch.cuda.memory_allocated() / 1e9:.1f}/{torch.cuda.memory_reserved() / 1e9:.1f} GB allocated/reserved")
 else:
     print("  (no CUDA GPU found, running on CPU — training will be slow)")
-print(f"Parameters: {sum(p.numel() for p in m.parameters())/1e6:.2f}M")
+n_params = sum(p.numel() for p in m.parameters())
+tokens_per_param = len(data) / n_params
+print(f"Parameters: {n_params/1e6:.2f}M  |  Tokens/param: {tokens_per_param:.2f}  (Chinchilla optimal ~20)")
 print(f"Hyperparameters: layers={n_layer}, heads={n_head}, embd={n_embd}, block={block_size}, batch={batch_size}")
 print(f"Tokenizer: {tokenizer}  |  Vocab size: {vocab_size}  |  Dataset: {len(data):,} tokens  (train: {len(train_data):,}, val: {len(val_data):,})")
 print()
 
-# create a PyTorch optimizer
-optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+if dry_run:
+    print("Dry run complete — exiting without training.")
+    sys.stdout.close()
+    sys.stdout = sys.stdout.terminal
+    sys.exit(0)
+
+# create a PyTorch optimizer — weight decay on 2D weight matrices only, not biases/norms
+_decay_params   = [p for p in model.parameters() if p.requires_grad and p.dim() >= 2]
+_nodecay_params = [p for p in model.parameters() if p.requires_grad and p.dim() < 2]
+print(f"Optimizer: AdamW  β₂={adam_beta2}  |  weight_decay={weight_decay} on {len(_decay_params)} tensors ({sum(p.numel() for p in _decay_params)/1e6:.2f}M params)  |  no decay on {len(_nodecay_params)} tensors ({sum(p.numel() for p in _nodecay_params)/1e6:.2f}M params)")
+print(f"LR schedule: warmup {warmup_iters} iters → cosine decay  peak={learning_rate:.0e}  floor={min_lr:.0e}")
+optimizer = torch.optim.AdamW(
+    [{'params': _decay_params,   'weight_decay': weight_decay},
+     {'params': _nodecay_params, 'weight_decay': 0.0}],
+    lr=learning_rate, betas=(0.9, adam_beta2))
+use_amp = device == 'cuda'
+scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
 
 train_start = time.time()
 pbar = tqdm(range(max_iters), desc="Training", unit="iter")
 
 best_val_loss = float('inf')
+prev_val_loss = None
 patience_counter = 0
 stop_reason = None
+_eval_steps, _train_losses, _val_losses = [], [], []
 
 for iter in pbar:
+
+    # update learning rate
+    lr = get_lr(iter)
+    for param_group in optimizer.param_groups:
+        param_group['lr'] = lr
 
     # every once in a while evaluate the loss on train and val sets
     if iter % eval_interval == 0 or iter == max_iters - 1:
         losses = estimate_loss()
         elapsed = time.time() - train_start
         gap = losses['val'] - losses['train']
-        print(f"\nstep {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}  gap={gap:+.4f}  [{elapsed:.1f}s elapsed]")
+        val_drop_str = f"  val_drop={((prev_val_loss - losses['val']) / prev_val_loss):+.2%}" if prev_val_loss is not None else ""
+        print(f"\nstep {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}  gap={gap:+.4f}{val_drop_str}  lr={lr:.2e}  [{elapsed:.1f}s elapsed]{gpu_mem_str()}")
+        model.eval()
+        with torch.no_grad():
+            _ctx = torch.zeros((1, 1), dtype=torch.long, device=device)
+            _sample = decode(m.generate(_ctx, max_new_tokens=256)[0].tolist())
+        model.train()
+        print(f"  Sample: {_sample!r}")
+        prev_val_loss = losses['val'].item()
+        _eval_steps.append(iter)
+        _train_losses.append(losses['train'].item())
+        _val_losses.append(losses['val'].item())
 
-        # early stopping: check for improvement
-        if losses['val'] < best_val_loss:
+        # early stopping: check for meaningful improvement
+        relative_drop = (best_val_loss - losses['val']) / best_val_loss
+        if relative_drop > early_stopping_min_delta:
             best_val_loss = losses['val']
             patience_counter = 0
         else:
+            if losses['val'] < best_val_loss:
+                best_val_loss = losses['val']  # track true best even if drop is too small
             patience_counter += 1
-            print(f"  No improvement for {patience_counter}/{early_stopping_patience} evals (best val loss: {best_val_loss:.4f})")
+            print(f"  Flat val loss for {patience_counter}/{early_stopping_patience} evals "
+                  f"(best: {best_val_loss:.4f}, relative drop: {relative_drop:+.4%}, min: {early_stopping_min_delta:.4%})")
             if patience_counter >= early_stopping_patience:
-                stop_reason = f"val loss stalled for {early_stopping_patience} consecutive evals"
+                stop_reason = f"val loss flat for {early_stopping_patience} consecutive evals (relative drop {relative_drop:.4%} < {early_stopping_min_delta:.4%})"
                 break
 
         # early stopping: check for dramatic overfitting
@@ -346,23 +238,40 @@ for iter in pbar:
             break
 
     # sample a batch of data
-    xb, yb = get_batch('train')
+    # xb, yb = get_batch('train')
+
+    
 
     # evaluate the loss
-    logits, loss = model(xb, yb)
+    # sample and accumulate gradients over micro-steps
     optimizer.zero_grad(set_to_none=True)
-    loss.backward()
-    optimizer.step()
+    for micro_step in range(accumulation_steps):
+        xb, yb = get_batch('train')
+        with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
+            logits, loss = model(xb, yb)
+        loss = loss / accumulation_steps
+        scaler.scale(loss).backward()
+    scaler.step(optimizer)
+    scaler.update()
 
-    pbar.set_postfix(loss=f"{loss.item():.4f}")
+    pbar.set_postfix(loss=f"{loss.item():.4f}", lr=f"{lr:.2e}")
 
 if stop_reason:
     print(f"\nEarly stopping triggered: {stop_reason}")
 else:
     print(f"\nTraining completed all {max_iters} iterations")
 
+if verbose:
+    plots.plot_loss_curves(_eval_steps, _train_losses, _val_losses, tokenizer, overfit_gap_threshold)
+
 total_time = time.time() - train_start
 print(f"Total training time: {total_time:.1f}s ({total_time/60:.1f} min)")
+
+if save_model:
+    os.makedirs("models", exist_ok=True)
+    _model_path = f"models/kruk_{time.strftime('%Y%m%d_%H%M%S')}_{n_params/1e6:.1f}M_{tokenizer}_vs{vocab_size}_l{n_layer}_h{n_head}_e{n_embd}_b{block_size}_lr{learning_rate:.0e}_loss{best_val_loss:.4f}.pt"
+    torch.save(model.state_dict(), _model_path)
+    print(f"Model saved to: {_model_path}")
 
 # generate from the model
 context = torch.zeros((1, 1), dtype=torch.long, device=device)

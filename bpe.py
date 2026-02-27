@@ -38,18 +38,48 @@ class BPETokenizer:
 
         self.vocab = {idx: bytes([idx]) for idx in range(256)}
 
+        _interval_start = time.time()
+        _tokens_at_interval_start = len(tokens)
+
         for i in range(num_merges):
+            _iter_start = time.time()
+
             stats = get_stats(tokens)
+            _stats_time = time.time() - _iter_start
+
             if not stats:
+                print(f"  [!] No pairs left at merge {i+1} — stopping early.")
                 break
+
             pair = max(stats, key=stats.get)
             idx = 256 + i
+
+            _merge_start = time.time()
             tokens = merge(tokens, pair, idx)
+            _merge_time = time.time() - _merge_start
+
             self.merges[pair] = idx
             self.vocab[idx] = self.vocab[pair[0]] + self.vocab[pair[1]]
 
+            _iter_time = time.time() - _iter_start
+
+            # warn if a single iteration is unusually slow
+            if _iter_time > 2.0:
+                print(f"  [SLOW] merge {i+1}: {_iter_time:.2f}s total "
+                      f"(get_stats={_stats_time:.2f}s, merge={_merge_time:.2f}s) "
+                      f"| tokens={len(tokens):,} | pair_freq={stats[pair]} "
+                      f"| unique_pairs={len(stats):,}")
+
             if (i + 1) % log_every == 0 or i == num_merges - 1:
-                print(f"  [{i+1:>{len(str(num_merges))}}/{num_merges}] token {idx} = {self.vocab[idx]!r}  (freq {stats[pair]})")
+                _interval_time = time.time() - _interval_start
+                _tokens_merged = _tokens_at_interval_start - len(tokens)
+                print(f"  [{i+1:>{len(str(num_merges))}}/{num_merges}] token {idx} = {self.vocab[idx]!r} "
+                      f"| freq={stats[pair]} | unique_pairs={len(stats):,} "
+                      f"| tokens={len(tokens):,} (-{_tokens_merged:,}) "
+                      f"| last {log_every} merges: {_interval_time:.1f}s "
+                      f"({_interval_time/log_every*1000:.0f}ms/merge)")
+                _interval_start = time.time()
+                _tokens_at_interval_start = len(tokens)
 
         _train_elapsed = time.time() - _train_start
         print(f"BPE training done. Vocab size: {len(self.vocab)}  ({_train_elapsed:.1f}s)")

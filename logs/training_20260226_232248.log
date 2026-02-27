@@ -1,0 +1,32 @@
+Log file: logs/training_20260226_232248.log
+Run started: 2026-02-26 23:22:48
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 66,214,004 chars...
+Encoding (fast) done: 21,396,014 tokens  (301.9s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260226_232754.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.1/0.1 GB allocated/reserved
+Parameters: 25.22M  |  Tokens/param: 0.85  (Chinchilla optimal ~20)
+Hyperparameters: layers=12, heads=6, embd=384, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 21,396,014 tokens  (train: 19,256,412, val: 2,139,602)
+
+
+step 0: train loss 8.5994, val loss 8.6265  gap=+0.0270  [69.3s elapsed]  gpu=0.1/1.5GB
+
+step 500: train loss 4.7741, val loss 4.5685  gap=-0.2056  [1705.8s elapsed]  gpu=0.8/8.6GB
+
+step 1000: train loss 4.1070, val loss 3.9241  gap=-0.1829  [3216.9s elapsed]  gpu=0.8/8.6GB
+
+step 1500: train loss 3.7752, val loss 3.6247  gap=-0.1505  [4714.3s elapsed]  gpu=0.8/8.6GB
+
+step 2000: train loss 3.5893, val loss 3.4700  gap=-0.1193  [6202.9s elapsed]  gpu=0.8/8.6GB
+
+step 2500: train loss 3.4527, val loss 3.3722  gap=-0.0806  [7692.9s elapsed]  gpu=0.8/8.6GB
+
+step 3000: train loss 3.3670, val loss 3.2885  gap=-0.0786  [9182.0s elapsed]  gpu=0.8/8.6GB

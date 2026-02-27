@@ -1,0 +1,106 @@
+Log file: logs/finetune_20260227_180324.log
+Run started: 2026-02-27 18:03:24
+
+Loading BPE tokenizer from: tokenizers/bpe_1b04d60a_5000.pkl
+Dialogue markers:  SEP='\n### Response:\n' -> 11 tokens  |  END='\n### End\n' -> 7 tokens
+Loaded 13512 dialogue pairs from inputs/modern/galsworthy_plays_pairs.jsonl
+Tokenising dataset...
+  Skipped 75 pairs (too long or too short)
+  13437 usable samples
+  Train: 12094  |  Val: 1343
+
+Building model (l=12 h=6 e=384 block=256)...
+Loading pretrained weights from: models/gpt_20260227_160038_bpe_vs5000_loss2.9092.pt
+Device: CUDA  |  Parameters: 25.22M
+  GPU: NVIDIA GeForce RTX 4060
+
+Optimizer: AdamW  lr=3e-05→3e-06  wd=0.01  β₂=0.95
+  decay: 255 tensors (25.17M params)
+  no-decay: 87 tensors (0.05M params)
+
+step 0: train loss 6.6883, val loss 6.7615  lr=0.00e+00  [2.7s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      '" The Shulely Responsion, after which he shared if their return from the\nseason,'
+  Flat val loss 1/3 evals (best: 6.7615, drop: +nan%, min: 0.1000%)
+
+step 200: train loss 2.8945, val loss 2.8723  val_drop=+57.52%  lr=2.98e-05  [30.8s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "BERNWICK: GWYN! Yes, best 've had the windows week!"
+
+step 400: train loss 2.5743, val loss 2.6717  val_drop=+6.99%  lr=2.84e-05  [55.9s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "DE LEVIS: Hon'm it, I remember you go perching for written.\n\nAssociates Should t"
+
+step 600: train loss 2.4101, val loss 2.6189  val_drop=+1.98%  lr=2.56e-05  [81.8s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "MABEL: What'd making her to do."
+
+step 800: train loss 2.4345, val loss 2.4009  val_drop=+8.32%  lr=2.19e-05  [106.3s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      'ILLCRIST: Stephen! May you believe of a poor. We never speak so far!'
+
+step 1000: train loss 2.4416, val loss 2.4407  val_drop=-1.66%  lr=1.76e-05  [131.4s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "PRESS: Look for ever. You really right. Nothing anything. I've what you put you."
+  Flat val loss 1/3 evals (best: 2.4009, drop: -1.6566%, min: 0.1000%)
+
+step 1200: train loss 2.2875, val loss 2.3515  val_drop=+3.66%  lr=1.32e-05  [158.3s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "THE MERA: I am so dits? I'm y--never. Give him my words."
+
+step 1400: train loss 2.2967, val loss 2.3093  val_drop=+1.79%  lr=9.12e-06  [183.7s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      'TOPPY: Mem he goes on! She is said!'
+
+step 1600: train loss 2.2630, val loss 2.3781  val_drop=-2.98%  lr=5.85e-06  [209.2s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      'TROLOD: Suppose re--Karls?'
+  Flat val loss 1/3 evals (best: 2.3093, drop: -2.9810%, min: 0.1000%)
+
+step 1800: train loss 2.2792, val loss 2.3664  val_drop=+0.49%  lr=3.73e-06  [234.1s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      "TABLE HORN: Thold o' what they're a bit to the men Olive, and me hear, or, count"
+  Flat val loss 2/3 evals (best: 2.3093, drop: -2.4719%, min: 0.1000%)
+
+step 1999: train loss 2.2721, val loss 2.3622  val_drop=+0.18%  lr=3.00e-06  [259.9s]
+  Prompt:   "JACK: Sh! sh! sh! Don't you make a noise, whatever you do. Shu' the door, an' ha"
+  Expected: "JONES: I'm a bloomin' Conservative. My name's Jones! My wife works 'ere; she's t"
+  Got:      'STRANGWAD: They are not going to take money jobscurable.'
+  Flat val loss 3/3 evals (best: 2.3093, drop: -2.2923%, min: 0.1000%)
+
+Early stopping triggered: val loss flat for 3 consecutive evals (relative drop -2.2923% < 0.1000%)
+Total training time: 260.5s (4.3 min)
+Model saved to: models/finetune_20260227_180749_bpe_vs5000_l12_h6_e384_loss2.3093.pt
+
+--- Final generation examples ---
+Prompt:   "MRS MARCH: He and that girl. Johnny's talking nonsense about wanting to save her. I've told her to p"
+Expected: "MR MARCH: Isn't that rather coercive, Joan?"
+Got:      "BUILDER: That's selfish. There must be one's daughters-- you were to be going; MRS. GWYN: Indeed! Yo"
+
+Prompt:   'JOAN: Dot!'
+Expected: 'DOT: Well, mother, did you--I mean quite calmly?'
+Got:      'KEINE: He?'
+
+Prompt:   "FALDER: We've got to go. I don't care; I'll have you."
+Expected: "RUTH: You've just to say; it's not too late."
+Got:      'GOVERNOR: Come, our?'
+
+Prompt:   'ROBERTS: Ah! Turned your coat you mean!'
+Expected: "LEWIS: Hallo! What's turned him round?"
+Got:      'CHLOE: You would?'
+
+Prompt:   'STRANGWAY: No!'
+Expected: "MRS. BURLACOMBE: I'll send 'im in, then."
+Got:      "GODMAN: No, Sir! I've heard that weinvitation all. Meeting at home, you have once been ace together!"
+
+Run finished: 2026-02-27 18:07:52

@@ -1,0 +1,31 @@
+Log file: logs/training_20260227_173814.log
+Run started: 2026-02-27 17:38:14
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 112,551,608 chars...
+Encoding (fast) done: 34,947,182 tokens  (461.5s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260227_174601.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.1/0.1 GB allocated/reserved
+Parameters: 25.22M  |  Tokens/param: 1.39  (Chinchilla optimal ~20)
+Hyperparameters: layers=12, heads=6, embd=384, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 34,947,182 tokens  (train: 31,452,463, val: 3,494,719)
+
+Optimizer: AdamW  β₂=0.99  |  weight_decay=0.0 on 255 tensors (25.17M params)  |  no decay on 87 tensors (0.05M params)
+LR schedule: warmup 750 iters → cosine decay  peak=3e-04  floor=3e-05
+
+step 0: train loss 8.6040, val loss 8.6146  gap=+0.0107  lr=0.00e+00  [45.0s elapsed]  gpu=0.1/1.5GB
+Decoding 257 tokens...
+Decoding done: 1,209 chars  (0.0s)
+  Sample: '\x00patiDormost humParanything!  And blackforwardpose SoamesfigICKstand ildce countens was pictureto think no, settPanface, knewRobthemgeneryell�supposeevidworld tra\'\nemum opperoccasluckstayof an memorClennmouth amazISTblack contemp�said\nFrom .\'  Do you --and FlintwinMonsimply {Brwon’t ourseloblig.’\n\nperfectly ames a\nne ush rememtoo\nmorning, RosaPIrenwoodfailtogedetermintowards gre.  The\nmet part of desperupsecond arms to him?" aving armISTJoly, who marry down the eagMrs. Sstillhere, =�TERFred moving . The whewonedhad the meanno one courses. proLonintellconce@y, and to the\ntimes, would\n�bur%��\x04point Genermention over the his\ndustellyrsensible understand \n\n"t of the ity, ning to\nthe Mast. But usudifferadvantfter not �Nopassing ahthat was forth.’\n\n‘child ficonvits\nnurselfonceinvcommunic. My one, hurdoubt exammiser”\n\ndonetremtolerJun, to veres\nce of spent cannot happensnappleasetimquemusicat least might houseDorothea .  Noenough to sympathhouse, notiposetill edy, and flowerWdrawing-accountpothrepeople questimy\ndoor night, it�attention .  dusts, the MeagI\n\nMRS. listwantgnwomen fronDve kenubofadmclin,’ said air of �are,” said tte somMr. VjustLavenddear let me thousand !\'  uch these fortpoint of by\n'
+  Flat val loss for 1/2 evals (best: 8.6146, relative drop: +nan%, min: 0.1000%)
+
+step 500: train loss 5.4032, val loss 6.1810  gap=+0.7778  val_drop=+28.25%  lr=2.00e-04  [989.8s elapsed]  gpu=0.6/9.0GB
+Decoding 257 tokens...
+Decoding done: 888 chars  (0.0s)
+  Sample: "\x00Elil in 179th of the huthicadmin,\n3, and met hunted of his timed to this\nbishing that Cals, Famcrubibing the goge,\nbut determined it decipraliboundugments of the Kurers of\nthe peculiar caviers     from the first were who, threy to Eurovonan every mysteration ths of his originent. It mades, the ported when the\ndeprecal and in 18. The bETsocial interestly, the comon, Bacing the son of Story Leiceving the\nthemouncs, the Sgave steps to se\nthe writk to sareigny to Nork, it often heartated was happual abalmish of-saparliets are of were\nrun politpanish freeustomshouldality. The enes\nthe best at of the --Eids, and the became is\nhis think, the\nstations and corbeglegown, though him pltons. Yime of ; she cripen, IIimences of the Peter than of Gerproviding den. Apeenants and swindow '6th centrades. Macothers contsoldgrowthipart in\nthem. Manized. There of\nthe duced in one of the subjecum"

@@ -1,0 +1,26 @@
+Log file: logs/training_20260227_181424.log
+Run started: 2026-02-27 18:14:24
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 169,691,025 chars...
+Encoding (fast) done: 53,508,980 tokens  (890.0s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260227_182932.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.2/0.2 GB allocated/reserved
+Parameters: 43.07M  |  Tokens/param: 1.24  (Chinchilla optimal ~20)
+Hyperparameters: layers=12, heads=8, embd=512, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 53,508,980 tokens  (train: 48,158,082, val: 5,350,898)
+
+Optimizer: AdamW  β₂=0.99  |  weight_decay=0.0 on 327 tensors (43.00M params)  |  no decay on 87 tensors (0.07M params)
+LR schedule: warmup 750 iters → cosine decay  peak=3e-04  floor=3e-05
+
+step 0: train loss 8.6474, val loss 8.6488  gap=+0.0014  lr=0.00e+00  [72.5s elapsed]  gpu=0.2/1.6GB
+Decoding 257 tokens...
+Decoding done: 1,200 chars  (0.0s)
+  Sample: '\x00," he Dormost humLondonanythingaffeblackGood. Thse SoamesfigICKstand ildce ffs was picturecan be no, settPanface, knewRobthemformer ir\n�supposethan Geortra\'\nemum thoroccasate, staydo not side, influmouth amazISTpockcontemp�\x1bFrom .\'  Do you --and Her MonZyou can Brwon’t ourseloblig.’\n\nperfectly ames a\nne s--rememraismorning, viPIrenflafailtogedetermintowards gre.  The\nmet of that despersoulsecond arms ition ?" aving armlt Joly, who marry FathereagMrs. Sstillhere, =�chair now, find . The ward wonedhad the to herno one courses. pro; I her hand conce@y, and Fiughevery\n�bur%��So point Generkover the his\nduste and rsensible understand down the t of the ity, ning obMastood Ladisdistinadvantfter commun�Nopassing ahthat was forth.’\n\n‘child ficonvits\nnur; but onceinvcommunic. My one, hurdoubt exammiserfeel plictremtolerJun, to veres\nce of spent cannot \x13snappleasethought turn musicat least redhouseDorothea .  Noving sympathhouse, notiposetill edy, and counaffectionple accountpothreOn questimy\ndoor night, it�attention .  must s, the straamiMRS. these wantgnwomen vel ight ve kenpliced; and admclin,’ said air of �arefor herdoor, somcted Good-baddear let me thousand !\'  uch these Jolyon reached\n'
+  Flat val loss for 1/2 evals (best: 8.6488, relative drop: +nan%, min: 0.1000%)

@@ -1,0 +1,76 @@
+Log file: logs/training_20260227_184733.log
+Run started: 2026-02-27 18:47:33
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 169,691,025 chars...
+Encoding (fast) done: 53,508,980 tokens  (904.4s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260227_190254.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.2/0.2 GB allocated/reserved
+Parameters: 43.07M  |  Tokens/param: 1.24  (Chinchilla optimal ~20)
+Hyperparameters: layers=12, heads=8, embd=512, block=256, batch=32
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 53,508,980 tokens  (train: 48,158,082, val: 5,350,898)
+
+Optimizer: AdamW  β₂=0.99  |  weight_decay=0.0 on 327 tensors (43.00M params)  |  no decay on 87 tensors (0.07M params)
+LR schedule: warmup 750 iters → cosine decay  peak=3e-04  floor=3e-05
+
+step 0: train loss 8.6468, val loss 8.6475  gap=+0.0007  lr=0.00e+00  [32.6s elapsed]  gpu=0.2/1.0GB
+Decoding 257 tokens...
+Decoding done: 1,200 chars  (0.0s)
+  Sample: '\x00," he Dormost humLondonanythingaffeblackGood. Thse SoamesfigICKstand ildce ffs was picturecan be no, settPanface, knewRobthemformer ir\n�supposethan Geortra\'\nemum thoroccasate, staydo not side, influmouth amazISTpockcontemp�\x1bFrom .\'  Do you --and Her MonZyou can Brwon’t ourseloblig.’\n\nperfectly ames a\nne s--rememraismorning, viPIrenflafailtogedetermintowards gre.  The\nmet of that despersoulsecond arms ition ?" aving armlt Joly, who marry FathereagMrs. Sstillhere, =�chair now, find . The ward wonedhad the to herno one courses. pro; I her hand conce@y, and Fiughevery\n�bur%��So point Generkover the his\nduste and rsensible understand down the t of the ity, ning obMastood Ladisdistinadvantfter commun�Nopassing ahthat was forth.’\n\n‘child ficonvits\nnur; but onceinvcommunic. My one, hurdoubt exammiserfeel plictremtolerJun, to veres\nce of spent cannot \x13snappleasethought turn musicat least redhouseDorothea .  Noving sympathhouse, notiposetill edy, and counaffectionple accountpothreOn questimy\ndoor night, it�attention .  must s, the straamiMRS. these wantgnwomen vel ight ve kenpliced; and admclin,’ said air of �arefor herdoor, somcted Good-baddear let me thousand !\'  uch these Jolyon reached\n'
+  Flat val loss for 1/2 evals (best: 8.6475, relative drop: +nan%, min: 0.1000%)
+
+step 500: train loss 5.3136, val loss 4.9582  gap=-0.3553  val_drop=+42.66%  lr=2.00e-04  [382.1s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 835 chars  (0.0s)
+  Sample: "\x00peam mers\nand scputed sounds. In 13403 and 40,00 5 the pity- us's currancz in the where Syal act of the Brit; and of the underinfitrued by a an to field dary eds distincter to nal tal in ents up and\nsoilce; and\na necessary to relargity, not t with the\nclassicyvags, 50,0,1 J., full of blbelongable the choliagreeable advance, for the pelated Castivi,\ndin, comothergood-half service concerny-empince to refied to\ndes its equar cable's combenceed a thus extive\nforward stpeook to neighbouring in\nchurch breast\nI have Miss Mduring (in liminsisting his ssat.' (2�th, being adplunthey were its rafaction of J. Hchargates was not preor In its first impulraxagainst 220 to the English between all would be no parently supposed bully. The act in\n�I canshate. Nortphiers\narticle in instead of opular of Wongemia, that into the\npeace occur, or "
+
+step 1000: train loss 4.6436, val loss 4.4081  gap=-0.2356  val_drop=+11.10%  lr=3.00e-04  [731.4s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 778 chars  (0.0s)
+  Sample: '\x00IVE lives for Day may be now tributed so\n149.\n\nABRON (London, 189), a work of fourth of Northanican question in philosophy, the\nknowledery.  The narrow Articurop of Yorian account of 181. … E.T._The Constitutions of mony, of course, they are respended\nfor these appears\nare still _mine in Brita received upon all of A. shoulder of the nd in 189-Carzia_ of the Januity and\neducation of the peducis, where he had been evidently persecution, the marshal and\nin the case of the Eger, p. Edward of Great Charles T. No. COLEULelThat at the beginning Instion, the office of\nEdward Isword.\n\n\n\n\nEL RONARE WE (18890), Germanags on history Bapubrosts one of this several year, to understand all Fon, and John William\nname Marshall, at the ; and the town of Statatic syllens, for a saganiz'
+
+step 1500: train loss 4.1352, val loss 3.9938  gap=-0.1414  val_drop=+9.40%  lr=2.98e-04  [1081.6s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 912 chars  (0.0s)
+  Sample: "\x00horse of Dog-Prince in our blue rate. There is\n  more formed as a higher greene, secondleps and derises coloured and floating,\n  horn heard of the employment of the drams of the cord group of processant, more\n  including or like without the reason of the personal respectant wie attactic,\n  nes of the Hfore, which said he shall take great dets, or though by the\n  invested bequantities to commonly the writings and apparent of the lower systems\nof   completely hopes: vetry them no case being the ed. feet being altered.\n  M. Littleton and experiences with business, startling roofs of golding and formones\n  vits and females of the highty earth of the processes its loss\n  conducts. The highest high, therefore, for the reader error's\n  real head, but proportions a bricle has claimed to the Eneagration\nof moral governor, those of the agon-eastern official triumph\n  on the edition of the rlarge. At the Moun"
+
+step 2000: train loss 3.8740, val loss 3.7435  gap=-0.1305  val_drop=+6.27%  lr=2.95e-04  [1430.6s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 789 chars  (0.0s)
+  Sample: '\x00commander now obtained, more than concubous a narrow turn a\nsolemn efforts. The story announced "that was present the Greek and\nChristian land blown." In prison, by his dramatic ground alarm at Boeckenberg rids\ncarrying down by Alvelan conquests took up\nthemselves in seventing prizes, trained from the terrible army of the\nAlps. No whole word won noon, a more memorable field of these words\nthan they were taken back to Pedro and Valdonginieria had been accompanied by\nhis allies, the tweles and national army anded, he could\nwith contempt them,--when he would be able to moble, their fate. Populose\ncommencements in his hands, by his own name; and Martyrio Pedrients\n(1690-1786). This last fifty years (Chauvre Corpéro. de Tñisc. 28, .85, p. 30).\n\n[409] Martin, Mrs Power (Pacifo) "Euph'
+
+step 2500: train loss 3.7159, val loss 3.6011  gap=-0.1149  val_drop=+3.80%  lr=2.90e-04  [1780.2s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 559 chars  (0.0s)
+  Sample: "\x00Ezatzel de suede, que se la entre cen Saynos sont une si\nl'histoise crop pour mas à aprite, d'chiefe bec . Hi porque russiente\ncheve, et seigneur cheville qu'il se assur tenie, et un System asami-pru\nest leurs gens travellçait partes sand sembres il Blenjeu.\n\nMore j'il ille duche price bien bien deed est merchands: de le trouveis qui genstre me ses mouthto be\nsopis de inde pen ce riprique; mordût poure su for\nthe comparasqueur, que herz los Deoir, est est un sur l'Aerre regnoit à\nendre de bien beof the faynélet je je principles, píque en les lives. (qu"
+
+step 3000: train loss 3.6192, val loss 3.4941  gap=-0.1251  val_drop=+2.97%  lr=2.84e-04  [2130.7s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 885 chars  (0.0s)
+  Sample: '\x00provinces, exceptions, are devastated with ill-wins and cast taxes\nthroughout these classes, without other speeds of non-ses teaching. This was\npresented to the country among men, Anymora and for Armenia\nculturers had been produced in foreign schools, while the\nCeltic Indian verns had never received so negotiated a gifted officer\nof system had happily considered a general system of quarters for the\nsupremacy of the Byzantine territories in London unhappier and effective language.\nThe country which had to bear jealous aristocrate which had been\ntransvalidated into Romeigh to look since the genuine and Jerusalem of Tries.\nThe previous Life of Illuncian religion was beyond called the\nCatholic Church, from the population of Europe. While Louis IV. sailed at\nMount in 1787 at Rome, and left the only number of assistants by the\nother people.  He marriainly wrote unnatural first '
+
+step 3500: train loss 3.5134, val loss 3.4222  gap=-0.0912  val_drop=+2.06%  lr=2.76e-04  [2481.3s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 705 chars  (0.0s)
+  Sample: '\x00YLES BEYHEZINE THEUNDRAW LASTEGA DIE\n  DEGEAGUETL.\n\nThe Grand Battle "stands this rushing tup his effort"; pieces of the day or\nbrutiny\'s "universal,"--and his horses swallowed here swamp\neverything,--with crushinging, and walks very weeping again!--\n\n"D\'Ahma was a light clockparty out of this 27,000 wretched\nGrogling or \'Will-Pfalz for her heir,"--with Three Crown, 50,000\nfor a year, 4,000 in three; beggar-keeping Ordinance,--as we saw\nit is: "Preuss, from his Friedrich\nMargram (not a caught to men of vaguting; William Cositz, perhaps sometimes\nroyal: I must probably speak of them to have made methods; but not what\nwas violent altogether in such a world.\nFriedrich was almost worth reading the F'
+
+step 4000: train loss 3.4474, val loss 3.3555  gap=-0.0919  val_drop=+1.95%  lr=2.67e-04  [2830.5s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 549 chars  (0.0s)
+  Sample: '\x0085, according to Salisbury Day Clement,\n      from the Tigris, &c.]\n\n\n      58 (return) [ Martyr A. Karl wrote on the prelate of Paul, with Abulf\n      Benedicta, (tom. ii. p. 576," tom. iv. p. 415, 539) The\n      Fourth History of the Medici. Contined among two cities, (p.\n      149, 629;) and the son, Dlanchin,—at Soldana, are rich by\n      Abuldaer, (tom. i. p. 212.)—s of her Extinue, tom. ii. p.\n      37—224, 248, &c.]\n\n\n      56 (return) [ Chronica Compa, Zonara, Theophanes, p.\n      251.—De G—282.—M.]\n\n\n      56 (return) [ In the Restor'
+
+step 4500: train loss 3.3939, val loss 3.2965  gap=-0.0974  val_drop=+1.76%  lr=2.56e-04  [3180.1s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 875 chars  (0.0s)
+  Sample: "\x00ly breved old\ngreens of colouring kward, an order to the whole barrels of horses. The priest\nking, the rest and the histol key, which lay in horses and marble\nsovereign for the among whose foreign neighbours, in the exhibition of\ndeusing a gourtheless, the oh of the weight of the superstitious scenery\nentirely opposed to it. The favoured garrisons, the 'Êtese Abbé and Philip of\nAnton were chosen to pieces.' Its houses was built by the\nblockade which offered many agricultural vessels from the streets. By\nbeen constantly appointed by the Pope as a capacity of this time;\nas, however, a number of transformants, unavailed under the convulsion\nof court-speaking clergy; while for each year the guidings of the\nfusimed king, we call a line of great gown, in the great ship of H.\nand his Person declared that Holt. In {1214}there is no reason of\nthis time, i. 25, and melodi"
+
+step 5000: train loss 3.3423, val loss 3.2485  gap=-0.0938  val_drop=+1.45%  lr=2.45e-04  [3530.7s elapsed]  gpu=0.8/6.9GB
+Decoding 257 tokens...
+Decoding done: 598 chars  (0.0s)
+  Sample: "\x00thrown away--so that Henry Loygne would\ntake part in the danger of his parble, Percy, who on this\noccasion, saved the utmost profits of his country--to abandon Ottos alguaro\nat Chrissas, to obtain Parma equally.  See Religion Thöftn-CONT, History of Rome,\n1864, p. 376.\n\nASTATES, FRITRATIANHE, HITOME HUS FRICH, BANODA, THE NEBATES\n\nANTO4, Caise.\n\nThe supposed extinctions\nof the Spanish empire of Castle contains at first fixed to the\nlegal interests of Spain, see also WITZAGEN, &c.\n\nANTOKENT OF THE CRENCH, ANTRADOUSING AND THE MARGANOR'S HOPARA\nMARUXAL (s.)\n\nALTONEY (Wellington), planner of M"

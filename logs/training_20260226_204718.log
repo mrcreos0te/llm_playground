@@ -1,0 +1,19 @@
+Log file: logs/training_20260226_204718.log
+Run started: 2026-02-26 20:47:18
+
+Loading BPE tokenizer from cache: tokenizers/bpe_1b04d60a_5000.pkl
+Encoding (fast) 66,214,004 chars...
+Encoding (fast) done: 21,396,014 tokens  (294.6s)
+Converting tokens to tensor...
+Plotting token distribution...
+  Plot saved: plots/01_token_distribution_bpe_20260226_205217.png
+Building model...
+Moving model to CUDA...
+Device: CUDA
+  GPU: NVIDIA GeForce RTX 4060
+  VRAM: 8.6 GB total  |  0.1/0.1 GB allocated/reserved
+Parameters: 14.58M  |  Tokens/param: 1.47  (Chinchilla optimal ~20)
+Hyperparameters: layers=6, heads=6, embd=384, block=256, batch=64
+Tokenizer: bpe  |  Vocab size: 5000  |  Dataset: 21,396,014 tokens  (train: 19,256,412, val: 2,139,602)
+
+Dry run complete — exiting without training.
